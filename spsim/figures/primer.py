@@ -4,7 +4,7 @@
   SP_primer_note.pdf    value of a $100,000 note at 90% protection when the same
                         budget buys calls or spreads (fig:primer-note)
 
-Worked-example inputs: F = $75,000, K1 = $90,000, K2 = $120,000, sigma = 50%,
+Box 1 inputs: F = $75,000, K1 = $90,000, K2 = $120,000, sigma = 50%,
 r = 4%, T = 1 year, Black-76, no fees.
 """
 import matplotlib.pyplot as plt

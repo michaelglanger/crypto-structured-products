@@ -1,6 +1,6 @@
 """Static scenarios for Chapters 3, 4 and 6 (worked-example inputs).
 
-N = $100,000, y = 4%, T = 1 year, F = S0 = $75,000, K = $90,000, sigma = 50%,
+N = $100,000, y = 4%, T = 1 year, F = S0 = $75,000, K = $75,000 (at the money), sigma = 50%,
 r_f = 4%, Black-76, no fees. Model B buys calls in monthly tranches at the
 same strike and expiry, with BTC moving geometrically from S0 to S_T; the
 final month's reward is held as cash.
@@ -18,7 +18,7 @@ class Example:
     N: float = 100_000
     y: float = 0.04
     S0: float = 75_000      # spot = forward in the worked example
-    K: float = 90_000
+    K: float = 75_000
     sigma: float = 0.5
     rf: float = 0.04
     T: float = 1.0

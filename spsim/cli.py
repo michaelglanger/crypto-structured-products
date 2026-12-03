@@ -3,7 +3,7 @@ import argparse
 import os
 import time
 
-from . import backtest, report, simulation
+from . import backtest, report, simulation, strike_study
 from .config import load_config
 from .data import fetch, load
 
@@ -22,14 +22,17 @@ def main(argv=None):
         backtest.run(cfg)
     if a.command in ("montecarlo", "all"):
         simulation.run(cfg, load(cfg["data_dir"]))
+    if a.command in ("backtest", "all"):
+        strike_study.run(cfg)
     if a.command in ("tables", "all", "backtest", "montecarlo"):
         report.write_static(cfg["tables_dir"])
         report.write_backtest(cfg["tables_dir"], cfg["results_dir"], cfg["drawdown_windows"], cfg["data_dir"])
         report.write_montecarlo(cfg["tables_dir"], cfg["results_dir"])
+        strike_study.write_table(cfg["tables_dir"], cfg["results_dir"])
     if a.command in ("figures", "all"):
-        from .figures import backtest as fb, episode, montecarlo as fm, overview, payoff, primer, scenario
+        from .figures import backtest as fb, episode, montecarlo as fm, overview, payoff, primer, scenario, strike
         kw = dict(out=cfg["images_dir"], results=cfg["results_dir"], data=cfg["data_dir"])
-        for f in (overview, payoff, primer, scenario, fb, fm, episode):
+        for f in (overview, payoff, primer, scenario, fb, fm, episode, strike):
             f.main(**kw)
     print(f"spsim {a.command}: done in {time.time() - t:.0f}s")
 

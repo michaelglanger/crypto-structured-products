@@ -51,9 +51,9 @@ def main(out="images", results="results", data="data"):
     ax.yaxis.set_major_formatter(kfmt)
     cross = K + 0.05 * N / (alpha_a(0.95) - alpha_a(1.0))
     ax.annotate(f"Same value at\nabout \\${cross/1e3:,.1f}k", xy=(cross, N + alpha_a(1.0) * (cross - K)),
-                xytext=(101_000, 5_200 * U), fontsize=8.5, color="#444444",
+                xytext=(36_000, 15_500 * U), fontsize=8.5, color="#444444",
                 arrowprops=dict(arrowstyle="->", color="#444444", lw=0.8))
-    ax.legend(loc="upper left", bbox_to_anchor=(0.0, 0.72), framealpha=1.0, frameon=True, edgecolor="none")
+    ax.legend(loc="lower right", ncol=2, fontsize=8, framealpha=1.0, frameon=True, edgecolor="none")
     fig.tight_layout()
     fig.savefig(f"{out}/SP_scen_protection.pdf")
     plt.close(fig)

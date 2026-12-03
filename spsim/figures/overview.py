@@ -7,7 +7,7 @@
 Every arrow and connector is drawn between coordinates computed from the
 boxes or points it joins, with shrinkA = shrinkB = 0, so arrows land exactly
 on the edge or point they refer to. Numbers are the worked example of
-Chapter 4 (N = $100,000, p = 90%, y = 4%, K = $90,000, alpha = 1.425 BTC).
+Chapter 4 (N = $100,000, p = 90%, y = 4%, K = $75,000, alpha = 0.946 BTC).
 """
 import matplotlib.pyplot as plt
 import numpy as np

@@ -110,10 +110,11 @@ from the downloaded data.
 | `spsim/pricing.py` | Black-76 and Black–Scholes, volatility skew, futures basis |
 | `spsim/structures.py` | Model A, Model B (fixed or resetting strike), call spreads, whole contracts |
 | `spsim/engine.py` | One-year windows, rolled strategies, daily valuation |
-| `spsim/scenarios.py` | Worked example ($100,000 at 90% protection) and scenario tables |
+| `spsim/scenarios.py` | Worked example ($100,000 at 90% protection, at-the-money strike) and scenario tables |
 | `spsim/case_study.py` | Case study at market prices (needs the quotes snapshot) |
 | `spsim/backtest.py` | Historical backtest, 2015–2026 |
 | `spsim/simulation.py` | Monte Carlo: geometric Brownian motion, jump-diffusion, block bootstrap |
+| `spsim/strike_study.py` | Which strike? Backtest and simulation across strikes from 90% to 150% |
 | `spsim/cppi.py` | CPPI (dynamic protection), historical and simulated |
 | `spsim/metrics.py` | CAGR, drawdown, Sharpe, Sortino, outcome distributions |
 | `spsim/report.py` | LaTeX tables |

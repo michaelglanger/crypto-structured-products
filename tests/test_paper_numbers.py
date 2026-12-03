@@ -30,13 +30,16 @@ def test_black76_equals_bs_on_forward():
 
 def test_alpha_by_protection():
     got = [(R(b, 2), R(a, 4), R(100 * part)) for _, b, a, part in sc.alpha_by_protection()]
-    assert got == [(3846.15, 0.4072, 31), (8653.85, 0.9161, 69), (13461.54, 1.4251, 107),
-                   (18269.23, 1.934, 145), (23076.92, 2.443, 183)]
+    assert got == [(3846.15, 0.2704, 20), (8653.85, 0.6083, 46), (13461.54, 0.9463, 71),
+                   (18269.23, 1.2843, 96), (23076.92, 1.6222, 122)]
 
 
 def test_worked_example_payoff_and_breakeven():
-    assert R(sc.EX.value_a(0.9, 120_000)) == 132_752
-    assert R(90_000 + 10_000 / sc.EX.alpha_a(0.9), -3) == 97_000
+    assert sc.EX.K == 75_000                                   # at the money
+    assert R(sc.EX.call()) == 14_225
+    assert R(sc.EX.value_a(0.9, 120_000)) == 132_584
+    assert R(sc.EX.K + 10_000 / sc.EX.alpha_a(0.9)) == 85_567
+    assert R(sc.EX.K + sc.EX.call() * (1 + sc.EX.y), -2) == 89_800   # crossover
 
 
 def test_strike_choice():
@@ -64,23 +67,23 @@ def test_protection_dial():
 
 def test_protection_sensitivity():
     got = [[R(v) for v in vals] for _, _, vals in sc.protection_sensitivity()]
-    assert got == [[100_000, 100_000, 106_107, 124_430], [95_000, 95_000, 108_742, 149_967],
-                   [90_000, 90_000, 111_376, 175_504], [85_000, 85_000, 114_010, 201_041],
-                   [80_000, 80_000, 116_645, 226_579]]
+    assert got == [[100_000, 100_000, 108_111, 120_278], [95_000, 95_000, 113_250, 140_625],
+                   [90_000, 90_000, 118_389, 160_973], [85_000, 85_000, 123_528, 181_320],
+                   [80_000, 80_000, 128_667, 201_668]]
 
 
 def test_financing_sensitivity():
     got = [[R(v) for v in vals] for _, vals in sc.financing_sensitivity()]
-    assert got == [[90_000, 90_000, 111_376, 175_504], [91_179, 90_295, 110_385, 163_254],
-                   [90_595, 90_149, 109_380, 161_890], [90_000, 90_000, 108_357, 160_501]]
+    assert got == [[90_000, 90_000, 118_389, 160_973], [90_884, 90_295, 116_444, 151_123],
+                   [90_446, 90_149, 115_351, 149_874], [90_000, 90_000, 114_238, 148_602]]
 
 
 def test_volatility_sensitivity():
     got = [(R(c), R(a, 4), R(100 * pt), [R(v) for v in vals])
            for _, _, c, a, pt, vals in sc.volatility_sensitivity()]
-    assert got == [(5_247, 2.5656, 192, [90_000, 90_000, 128_484, 243_936]),
-                   (9_446, 1.4251, 107, [90_000, 90_000, 111_376, 175_504]),
-                   (18_035, 0.7464, 56, [90_000, 90_000, 101_196, 134_785])]
+    assert got == [(10_010, 1.3447, 101, [90_000, 90_000, 130_342, 190_856]),
+                   (14_225, 0.9463, 71, [90_000, 90_000, 118_389, 160_973]),
+                   (22_399, 0.601, 45, [90_000, 90_000, 108_030, 135_074])]
 
 
 # --- Chapter 7: backtest -----------------------------------------------------
@@ -219,24 +222,25 @@ def test_cppi_quoted_numbers():
 def test_issuer_grid():
     g = sc.issuer_grid()
     part = lambda f, s, p: R(100 * g[(f, s, p)][1])
-    assert (part(0, 0, 1.0), part(0.01, 0, 1.0), part(0.02, 0, 1.0)) == (31, 23, 15)
-    assert (part(0, 0, 0.9), part(0.01, 0, 0.9)) == (107, 99)
+    assert (part(0, 0, 1.0), part(0.01, 0, 1.0), part(0.02, 0, 1.0)) == (20, 15, 10)
+    assert (part(0, 0, 0.9), part(0.01, 0, 0.9)) == (71, 66)
     assert R(100 * 0.01 * sc.EX.N / g[(0, 0, 1.0)][0]) == 26
-    assert part(0.01, 0.01, 1.0) == 30 and part(0.01, 0.01, 0.9) == 105
+    assert part(0.01, 0.01, 1.0) == 20 and part(0.01, 0.01, 0.9) == 70
 
 
 def test_self_built_example():
     from dataclasses import replace
     get = lambda n: {r[0]: r for r in sc.self_built(replace(sc.EX, N=n))}
     small, mid, big = get(10_000), get(50_000), get(100_000)
-    # $10,000: contract size matters
-    assert [R(100 * small[k][6]) for k, _ in sc.ROUTES] == [105, 85, 75]
-    # $50,000 and $100,000: every route within 5 points of the issued note (107%)
-    assert [mid[k][2] for k, _ in sc.ROUTES] == [71, 12, 7]
-    assert [R(100 * mid[k][6]) for k, _ in sc.ROUTES] == [106, 102, 105]
-    assert [big[k][2] for k, _ in sc.ROUTES] == [142, 25, 14]
-    assert [R(100 * big[k][6]) for k, _ in sc.ROUTES] == [106, 106, 105]
-    assert R(big["Bitnomial (A.4)"][7]) == 132_650
+    # $10,000: contract size matters; a CME Micro contract cannot be bought
+    assert [R(100 * small[k][6]) for k, _ in sc.ROUTES] == [68, 42, 0]
+    # $50,000: CME Micro leaves about a sixth unspent; $100,000: all within 3 points of 71%
+    assert [mid[k][2] for k, _ in sc.ROUTES] == [47, 8, 4]
+    assert [R(100 * mid[k][6]) for k, _ in sc.ROUTES] == [70, 68, 60]
+    assert R(mid["CME Micro (A.2)"][5] / 6_731, 2) == 0.15
+    assert [big[k][2] for k, _ in sc.ROUTES] == [94, 16, 9]
+    assert [R(100 * big[k][6]) for k, _ in sc.ROUTES] == [70, 68, 68]
+    assert R(big["Bitnomial (A.4)"][7]) == 132_393
     assert R(sc.EX.bond(0.9)) == 86_538
 
 
@@ -279,12 +283,12 @@ def test_case_study_live_quotes():
 
 def test_model_b_walkthrough():
     rows, cash = sc.model_b_walkthrough(path=sc.moderate_path())
-    assert rows[0][4] == 105 and rows[-1][5] == 133
-    assert R(rows[1][1], 2) == 294.64 and R(cash) == 395
-    assert R(90_000 + cash + 1.33 * 15_000) == 110_345
+    assert rows[0][4] == 70 and rows[-1][5] == 86
+    assert R(rows[1][1], 2) == 294.64 and R(cash) == 527
+    assert R(90_000 + cash + 0.86 * 30_000) == 116_327
     from dataclasses import replace
     exA = replace(sc.EX, N=100_000)
-    assert R(exA.value_a(0.9, 105_000)) == 111_376
+    assert R(exA.value_a(0.9, 105_000)) == 118_389
 
 
 def test_primer_numbers():
@@ -332,7 +336,7 @@ def test_case_study_offsets():
 
 def test_model_a_whole_contracts_moderate():
     rows = {r[0]: r for r in sc.self_built(at=105_000)}
-    assert R(rows["Bitnomial (A.4)"][7], -1) == 111_350
+    assert R(rows["Bitnomial (A.4)"][7]) == 118_293
 
 
 def test_model_b_minimum_price_rule(market):
@@ -387,3 +391,22 @@ def test_episode_2022():
     assert (rr(R.part.iloc[0]), rr(R.part.max()), rr(R.sig.iloc[0]), rr(R.sig[R.part.idxmax()])) == (41, 68, 78, 47)
     w = pd.read_csv(f"{cfg['results_dir']}/results_windows.csv")
     assert rr(w.A90.median()) == 24
+
+
+def test_strike_study():
+    """Section 6.6: which strike?"""
+    cfg = load_config()
+    r = pd.read_csv(f"{cfg['results_dir']}/results_strike.csv")
+    bt = r[r.source == "backtest"].set_index("strike")
+    g = r[r.source == "gbm"].set_index("strike")
+    rr = lambda x: round(100 * x)
+    assert (rr(bt.at[1.0, "cagr"]), rr(bt.at[1.5, "cagr"])) == (51, 76)
+    assert (rr(bt.at[1.0, "p_gain"]), rr(bt.at[1.5, "p_gain"])) == (69, 54)
+    assert (rr(-bt.at[1.0, "mdd"]), rr(-bt.at[1.5, "mdd"])) == (37, 49)
+    assert (round(bt.sharpe.min(), 2), round(bt.sharpe.max(), 2)) == (1.28, 1.31)
+    assert round(g.at[1.0, "p_gain"] / g.at[1.5, "p_gain"]) == 2          # halves
+    for src in ("gbm", "jump", "bootstrap", "gbm_mu0", "gbm_mu30", "gbm_rv35", "gbm_rv80"):
+        assert r[r.source == src].set_index("strike").ce.idxmax() == 0.9    # cautious investor: lowest strike
+    dear, cheap = (r[r.source == s].set_index("strike") for s in ("gbm_rv35", "gbm_rv80"))
+    assert dear["mean"].idxmax() == 0.9 and dear.ce_log.idxmax() == 0.9
+    assert cheap["mean"].idxmax() == 1.5 and cheap.ce_log.idxmax() == 1.5
