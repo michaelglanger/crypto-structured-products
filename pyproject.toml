@@ -1,0 +1,30 @@
+[tool.poetry]
+name = "spsim"
+version = "0.9.0"
+description = "Simulation and backtesting for the working paper 'Structured Products with Crypto: Capital Protection with Crypto Exposure'"
+authors = ["Michael G. Langer-Monsalve, F879 LLC <f879@waterlemon.us>"]
+license = "MIT"
+readme = "README.md"
+homepage = "https://www.waterlemon.us"
+repository = "https://github.com/michaelglanger/crypto-structured-products"
+packages = [{ include = "spsim" }]
+
+[tool.poetry.dependencies]
+python = ">=3.10"
+numpy = ">=1.26"
+pandas = ">=2.0"
+matplotlib = ">=3.8"
+pyyaml = ">=6.0"
+
+[tool.poetry.group.dev.dependencies]
+pytest = ">=8.0"
+
+[tool.poetry.scripts]
+spsim = "spsim.cli:main"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[build-system]
+requires = ["poetry-core>=1.8"]
+build-backend = "poetry.core.masonry.api"

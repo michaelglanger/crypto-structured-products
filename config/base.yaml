@@ -1,0 +1,73 @@
+# Base case for the Section 7 backtest. Change a value here, rerun
+# `python -m spsim all`, and the tables and figures in the paper update.
+data_dir: data
+results_dir: results
+images_dir: images
+tables_dir: tables
+
+backtest:
+  window_starts: ["2015-01-01", "2025-10-01"]   # monthly, first of month
+  rolled_start: "2015-01-01"
+  rolled_years: 11
+  robustness_years: 10                           # rolled from each month of 2015
+  protection_a: [1.0, 0.95, 0.9, 0.85, 0.8]
+  protection_b: [1.0, 0.9]
+  moneyness: 1.0                                 # at the money
+  b_strike: fixed                                # fixed | reset
+  contract_btc: null                             # null = fractional contracts
+  skew: 0.0                                      # 0 = flat volatility
+  basis: 0.0                                     # futures premium over r_f
+
+sensitivity:                                     # rolled Model A only
+  protection: [1.0, 0.9, 0.8]
+  cases:
+    - {label: "Base case", vol_mult: 1.0, basis: 0.0}
+    - {label: "Pre-2021 volatility +25\\%", vol_mult: 1.25, basis: 0.0}
+    - {label: "Futures premium +5\\% a year", vol_mult: 1.0, basis: 0.05}
+    - {label: "Both", vol_mult: 1.25, basis: 0.05}
+
+variants:                                        # rolled from rolled_start; group = table panel
+  # smile: sigma(K) = sigma_atm * (1 + skew * ln(K/F) + curvature * ln(K/F)^2)
+  - {group: "Model A, 90\\%", label: "Vanilla call (base case)", model: A, p: 0.9}
+  - {group: "Model A, 90\\%", label: "Call spread capped at 150\\% of $S_0$", model: A, p: 0.9, spread: 1.5}
+  - {group: "Model A, 90\\%", label: "Call spread, with volatility smile", model: A, p: 0.9, spread: 1.5, skew: -0.2, curvature: 0.3}
+  - {group: "Model B, 100\\%", label: "Fixed strike (base case)", model: B, p: 1.0}
+  - {group: "Model B, 100\\%", label: "Fixed strike, with volatility smile", model: B, p: 1.0, skew: -0.2, curvature: 0.3}
+  - {group: "Model B, 100\\%", label: "Strike reset at each tranche", model: B, p: 1.0, b_strike: reset}
+  - {group: "Model B, 90\\%", label: "Fixed strike (base case)", model: B, p: 0.9}
+  - {group: "Model B, 90\\%", label: "Fixed strike, with volatility smile", model: B, p: 0.9, skew: -0.2, curvature: 0.3}
+  - {group: "Model B, 90\\%", label: "Strike reset at each tranche", model: B, p: 0.9, b_strike: reset}
+
+contracts:                                       # Model A one-year windows at a fixed notional
+  - {route: "Fractional (base case)", contract_btc: null, p: 0.9, notional: [10000, 100000]}
+  - {route: "Bitnomial, 0.01 BTC", contract_btc: 0.01, p: 0.9, notional: [10000, 100000]}
+  - {route: "IBIT, about 0.057 BTC", contract_btc: 0.0566, p: 0.9, notional: [10000, 100000]}
+  - {route: "CME Micro, 0.1 BTC", contract_btc: 0.1, p: 0.9, notional: [10000, 100000]}
+  - {route: "CME standard, 5 BTC", contract_btc: 5.0, p: 0.9, notional: [10000, 100000]}
+
+cppi:                                            # dynamic protection, for comparison
+  p: 0.9
+  breach_tol: 0.0001                             # shortfall below the floor counted as a breach
+  variants:
+    - {label: "CPPI, $m = 3$, daily", mult: 3, rebalance: 1}
+    - {label: "CPPI, $m = 5$, daily", mult: 5, rebalance: 1}
+    - {label: "CPPI, $m = 5$, weekly", mult: 5, rebalance: 7}
+
+drawdown_windows: ["2017-12-01", "2018-01-01", "2021-11-01", "2022-01-01"]
+
+montecarlo:                                      # forward-looking, one-year notes
+  paths: 20000
+  seed: 2026
+  protection_a: [1.0, 0.95, 0.9, 0.85, 0.8]
+  protection_b: [1.0, 0.9]
+  models: [gbm, jump, bootstrap]
+  implied_vol: 0.50          # used to price the calls (flat)
+  rate: 0.04                 # bond yield, reward rate and r_f
+  moneyness: 1.0             # at the money
+  mu: 0.15                   # expected BTC return, E[S_T / S_0] - 1
+  real_vol: 0.50             # volatility of the simulated paths
+  mu_grid: [0.0, 0.15, 0.30] # drift sensitivity
+  vol_grid: [0.35, 0.50, 0.65]
+  history: ["2014-01-01", "2025-12-31"]   # sample for bootstrap and jump calibration
+  block_days: 30
+  jump_threshold_sd: 3.0     # daily moves beyond this are treated as jumps

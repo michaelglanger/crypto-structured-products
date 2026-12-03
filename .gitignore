@@ -1,0 +1,14 @@
+# Downloaded market data and generated outputs (recreate with `spsim fetch` and `spsim all`)
+data/
+results/
+images/
+tables/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+
+# macOS
+.DS_Store
