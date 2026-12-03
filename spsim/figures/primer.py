@@ -4,7 +4,7 @@
   SP_primer_note.pdf    value of a $100,000 note at 90% protection when the same
                         budget buys calls or spreads (fig:primer-note)
 
-Box 1 inputs: F = $75,000, K1 = $90,000, K2 = $120,000, sigma = 50%,
+Box 1 inputs: F = $75,000, K1 = $75,000 (at the money), K2 = $120,000, sigma = 50%,
 r = 4%, T = 1 year, Black-76, no fees.
 """
 import matplotlib.pyplot as plt
@@ -14,7 +14,7 @@ from matplotlib.ticker import FuncFormatter
 from ..scenarios import EX
 from .style import BLUE, GREY, ORANGE, RED, apply_style, kfmt
 
-K1, K2, N, P = 90_000, 120_000, 100_000, 0.9
+K1, K2, N, P = 75_000, 120_000, 100_000, 0.9
 
 
 def numbers():
@@ -53,7 +53,7 @@ def main(out="images", **_):
     axes[1].text(K2 + 3_000, K2 - K1 - n["net"] + 2_500, f"Capped at \\${K2 - K1 - n['net']:,.0f}",
                  fontsize=8.5, color=ORANGE)
     axes[0].set_ylabel("Profit or loss per 1 BTC (USD)")
-    axes[0].set_ylim(-17_000, 55_000)
+    axes[0].set_ylim(-24_000, 55_000)
     fig.tight_layout()
     fig.savefig(f"{out}/SP_primer_payoff.pdf")
     plt.close(fig)

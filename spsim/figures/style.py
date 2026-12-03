@@ -6,7 +6,7 @@ BLUE, ORANGE, RED, GREY = "#2F5D9E", "#D9822B", "#C0392B", "#6E6E6E"
 BLUES = ["#1B3A66", "#5B84BF", "#8EAAD6"]
 
 # Thousands with no rounding of half-steps: 17,500 -> "17.5k", 20,000 -> "20k".
-kfmt = FuncFormatter(lambda v, _: f"{v / 1e3:,.6g}k")
+kfmt = FuncFormatter(lambda v, _: f"{v / 1e3 + 0.0:,.6g}k".replace("-", "\u2212") if abs(v) > 1e-9 else "0k")
 
 
 def apply_style():

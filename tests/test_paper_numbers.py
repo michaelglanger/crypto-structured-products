@@ -294,10 +294,12 @@ def test_model_b_walkthrough():
 def test_primer_numbers():
     from spsim.figures.primer import numbers
     n = numbers()
-    assert (R(n["c1"]), R(n["c2"]), R(n["net"])) == (9_446, 4_169, 5_277)
-    assert R(120_000 - 90_000 - n["net"]) == 24_723 and R(120_000 + n["c2"]) == 124_169
-    assert (R(n["a_call"], 2), R(n["a_spread"], 2)) == (1.43, 2.55)
-    assert R(90_000 + n["a_spread"] * 30_000 / n["a_call"], -3) == 144_000
+    assert (R(n["c1"]), R(n["c2"]), R(n["net"])) == (14_225, 4_169, 10_056)
+    assert R(75_000 + n["c1"]) == 89_225 and R(75_000 + n["net"]) == 85_056
+    assert R(120_000 - 75_000 - n["net"]) == 34_944 and R(120_000 + n["c2"]) == 124_169
+    assert (R(n["a_call"], 2), R(n["a_spread"], 2)) == (0.95, 1.34)
+    assert (R(75 * n["a_call"]), R(75 * n["a_spread"])) == (71, 100)
+    assert R(75_000 + n["a_spread"] * 45_000 / n["a_call"], -3) == 139_000
 
 
 @needs_quotes
