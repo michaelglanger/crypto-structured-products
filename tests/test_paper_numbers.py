@@ -372,3 +372,18 @@ def test_cppi_march_2020(market):
     assert len(b3) == 11 and set(b3) <= set(span)
     assert len(b5) == 12 and set(b5) - set(span) == {pd.Timestamp("2015-01-01")}
     assert set(span) - set(b5) == {pd.Timestamp("2019-04-01")}
+
+
+def test_episode_2022():
+    """Section 6.2: notes issued September 2022 to April 2023."""
+    from spsim.figures.episode import episode
+    cfg = load_config()
+    R, _ = episode(cfg["data_dir"], cfg["results_dir"])
+    assert len(R) == 8 and (R.a > -0.1).all()
+    rr = lambda s: round(100 * s)
+    assert (rr(R.a.min()), rr(R.a.max())) == (2, 104)
+    assert (rr(-R.past.max()), rr(-R.past.min())) == (39, 70)
+    assert (round(100 * R.y.min(), 1), round(100 * R.y.max(), 1)) == (3.5, 5.1)
+    assert (rr(R.part.iloc[0]), rr(R.part.max()), rr(R.sig.iloc[0]), rr(R.sig[R.part.idxmax()])) == (41, 68, 78, 47)
+    w = pd.read_csv(f"{cfg['results_dir']}/results_windows.csv")
+    assert rr(w.A90.median()) == 24

@@ -27,9 +27,9 @@ def main(argv=None):
         report.write_backtest(cfg["tables_dir"], cfg["results_dir"], cfg["drawdown_windows"], cfg["data_dir"])
         report.write_montecarlo(cfg["tables_dir"], cfg["results_dir"])
     if a.command in ("figures", "all"):
-        from .figures import backtest as fb, montecarlo as fm, overview, payoff, primer, scenario
+        from .figures import backtest as fb, episode, montecarlo as fm, overview, payoff, primer, scenario
         kw = dict(out=cfg["images_dir"], results=cfg["results_dir"], data=cfg["data_dir"])
-        for f in (overview, payoff, primer, scenario, fb, fm):
+        for f in (overview, payoff, primer, scenario, fb, fm, episode):
             f.main(**kw)
     print(f"spsim {a.command}: done in {time.time() - t:.0f}s")
 
