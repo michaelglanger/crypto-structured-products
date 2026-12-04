@@ -196,15 +196,15 @@ def option_c(out):
     ax2.fill_between(S, P * N, V, color=ORANGE, alpha=0.18, lw=0)
     ax2.plot(S, V, color=BLUE, lw=2.4, label=f"Structure, {P:.0%} protection")
     ax2.axvline(K, color=DARK, lw=0.8, ls="-.")
-    ax2.text(K + 1_000, 2_600 * U, "Strike $K$", fontsize=8.5, color=DARK)
+    ax2.text(K + 1_000, 2_600 * U, f"Strike $K$ = {usd(K)}", fontsize=8.5, color=DARK)
     ax2.text(52_000, P * N / 2, f"Floor $pN$ = {usd(P * N)}\npaid in any outcome", fontsize=9,
              color=BLUE, va="center", fontweight="bold")
     ax2.text(140_000, P * N + ALPHA * (140_000 - K) * 0.45, f"Calls: slope\n$\\alpha$ = {ALPHA:.3f} BTC",
              fontsize=9, color=ORANGE, fontweight="bold", ha="center")
     # precise point annotations
     ax2.plot([BREAKEVEN], [N], "o", color=BLUE, ms=5, zorder=6)
-    arrow(ax2, (BREAKEVEN - 23_000, 15_200 * U), (BREAKEVEN, N), color=DARK)
-    ax2.text(BREAKEVEN - 23_000, 15_400 * U, f"Principal returned at\n{usd(BREAKEVEN)}", ha="center",
+    arrow(ax2, (BREAKEVEN - 27_000, 15_200 * U), (BREAKEVEN, N), color=DARK)
+    ax2.text(BREAKEVEN - 27_000, 15_400 * U, f"Breakeven: BTC at {usd(BREAKEVEN)}\npays back the {usd(N)}", ha="center",
              va="bottom", fontsize=8.5, color=DARK)
     ax2.plot([S_UP], [P * N + PAY_UP], "o", color=BLUE, ms=5, zorder=6)
     arrow(ax2, (S_UP + 9_000, 9_600 * U), (S_UP, P * N + PAY_UP), color=DARK)
