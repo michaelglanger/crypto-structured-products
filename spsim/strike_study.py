@@ -65,7 +65,7 @@ def run(cfg):
 
 
 def write_table(tables_dir, results_dir):
-    from .report import HEADER, pct
+    from .report import HEADER, hairlines, pct
     f = Path(results_dir) / "results_strike.csv"
     if not f.exists():
         return
@@ -78,7 +78,7 @@ def write_table(tables_dir, results_dir):
         lines.append(f"    {label.replace('%', chr(92) + '%')} & {pct(bt.at[k, 'cagr'])} & {pct(-bt.at[k, 'mdd'])}"
                      f" & {pct(bt.at[k, 'p_gain'])} & {pct(mc.at[k, 'mean'])} & {pct(mc.at[k, 'p_gain'])}"
                      f" & {pct(mc.at[k, 'ce'], sign=True)} \\\\")
-    body = "\n".join(lines)
+    body = "\n".join(hairlines(lines))
     tex = HEADER + rf"""\begin{{tabular}}{{@{{}}lrrrrrr@{{}}}}
 \toprule
  & \multicolumn{{3}}{{c}}{{Backtest, 2015--2026}} & \multicolumn{{3}}{{c}}{{Simulation}} \\

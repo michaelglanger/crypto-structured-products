@@ -81,7 +81,7 @@ Outputs:
 | `tables/` | LaTeX tables in the paper's format |
 | `images/` | Figures as PDF |
 
-The LaTeX tables use `booktabs` and `xcolor` (with the `table` option). Long
+The LaTeX tables use `booktabs` and `xcolor` (with the `table` option). All
 tables put a faint rule between rows; to compile them in your own document, define:
 
 ```latex

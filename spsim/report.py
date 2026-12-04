@@ -39,7 +39,7 @@ def plevel(p):
     return f"{round(100 * p)}\\%"
 
 
-LONG_TABLE_ROWS = 7   # tables with at least this many data rows get hairlines
+LONG_TABLE_ROWS = 2   # every table with two or more data rows gets hairlines
 
 
 def _is_data(line):
