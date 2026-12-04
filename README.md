@@ -82,12 +82,11 @@ Outputs:
 | `images/` | Figures as PDF |
 
 The LaTeX tables use `booktabs` and `xcolor` (with the `table` option). Long
-tables shade every other row; to compile them in your own document, define:
+tables put a faint rule between rows; to compile them in your own document, define:
 
 ```latex
-\definecolor{boxbg}{RGB}{241,245,249}   % or any light shade
-\newcommand{\zebrarow}{\rowcolor{boxbg}[0pt][0pt]}
-\newcommand{\zebrastretch}{\renewcommand{\arraystretch}{1.25}}
+\definecolor{borderlight}{RGB}{226,232,240}   % or any light grey
+\newcommand{\rowsep}{\arrayrulecolor{borderlight}\specialrule{0.3pt}{1.5pt}{1.5pt}\arrayrulecolor{black}}
 ```
 
 ## Data
