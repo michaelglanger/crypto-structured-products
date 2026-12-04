@@ -126,21 +126,27 @@ def t_volatility_sensitivity():
 
 
 def t_issuer_grid():
+    """Participation by upfront fee (rows) and issuer funding spread (columns),
+    one panel per protection level, highest protection last."""
     g = sc.issuer_grid()
-    fees = sorted({k[0] for k in g}); spreads = sorted({k[1] for k in g}); ps = sorted({k[2] for k in g}, reverse=True)
-    head = ["& " + " & ".join(f"\\multicolumn{{{len(ps)}}}{{c}}{{Funding spread {round(s * 1e4)} bp}}" for s in spreads) + r" \\",
-            "".join(f"\\cmidrule({'lr' if i < len(spreads) - 1 else 'l'}){{{2 + len(ps) * i}-{1 + len(ps) * (i + 1)}}}"
-                    for i in range(len(spreads))),
-            "Upfront fee & " + " & ".join(f"$p = {plevel(p)}$" for _ in spreads for p in ps) + r" \\"]
+    fees = sorted({k[0] for k in g}); spreads = sorted({k[1] for k in g}); ps = sorted({k[2] for k in g})
+    ncol = 1 + len(spreads)
+    sp_label = lambda s: "None" if s == 0 else f"+{100 * s:g}\\%"
+    head = ["& " + f"\\multicolumn{{{len(spreads)}}}{{c}}{{Issuer pays above the Treasury yield}}" + r" \\",
+            f"\\cmidrule(l){{2-{ncol}}}",
+            "Upfront fee & " + " & ".join(sp_label(s) for s in spreads) + r" \\"]
     rows = []
-    for f in fees:
-        cells = [f"{100 * f:.1f}\\%"]
-        for s in spreads:
-            for p in ps:
+    for n, p in enumerate(ps):
+        rows.append([("\\addlinespace" if n else "") + f"\\multicolumn{{{ncol}}}{{@{{}}l}}{{\\textit{{Panel {chr(65 + n)}: {plevel(p)} protection}}}}"])
+        for f in fees:
+            cells = ["None" if f == 0 else f"{100 * f:g}\\%"]
+            for s in spreads:
                 _, part = g[(f, s, p)]
-                cells.append(pct(part, 0) if part is not None else "--")
-        rows.append(cells)
-    return tabular("@{}l" + "r" * len(spreads) * len(ps) + "@{}", head, rows)
+                c = pct(part, 0) if part is not None else "--"
+                cells.append(f"\\textbf{{{c}}}" if f == 0 and s == 0 else c)
+            rows.append(cells)
+    col = r">{\raggedleft\arraybackslash}p{1.7cm}"
+    return tabular("@{}l" + col * len(spreads) + "@{}", head, rows)
 
 
 def t_self_built(notionals=(50_000, 100_000)):
