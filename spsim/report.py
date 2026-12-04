@@ -39,11 +39,37 @@ def plevel(p):
     return f"{round(100 * p)}\\%"
 
 
+ZEBRA_MIN_ROWS = 7   # tables with more data rows than this threshold minus one get stripes
+
+
+def _is_data(line):
+    """A body line is a data row unless it is a group label, spacing or a rule."""
+    t = line.strip()
+    return t.endswith("\\\\") and not t.startswith(("\\multicolumn", "\\addlinespace", "\\midrule", "\\cmidrule"))
+
+
+def stripe(lines):
+    """Shade every other data row (restarting after each group label) when the
+    table is long; return (lines, long?)."""
+    if sum(_is_data(l) for l in lines) < ZEBRA_MIN_ROWS:
+        return lines, False
+    out, k = [], 0
+    for l in lines:
+        if _is_data(l):
+            out.append(l.replace(l.lstrip(), "\\zebrarow " + l.lstrip(), 1) if k % 2 else l)
+            k += 1
+        else:
+            out.append(l)
+            k = 0
+    return out, True
+
+
 def tabular(spec, header, rows, rules=None):
-    out = [f"\\begin{{tabular}}{{{spec}}}", "  \\toprule"]
+    body, long = stripe([f"  {' & '.join(r)} \\\\" for r in rows])
+    out = (["\\zebrastretch"] if long else []) + [f"\\begin{{tabular}}{{{spec}}}", "  \\toprule"]
     out += [f"  {h}" for h in header]
     out.append("  \\midrule")
-    out += [f"  {' & '.join(r)} \\\\" for r in rows]
+    out += body
     out.append("  \\bottomrule")
     out.append("\\end{tabular}")
     return "\n".join(out) + "\n"
@@ -275,8 +301,9 @@ def t_bt_variants(v: pd.DataFrame):
     head = [r"& \multicolumn{2}{c}{Rolled, 2015--2026} & \multicolumn{3}{c}{130 one-year windows} \\",
             r"\cmidrule(lr){2-3}\cmidrule(l){4-6}",
             r"Design & CAGR & Max.\ drawdown & Mean & Median & Windows with a loss \\"]
-    return "\n".join(["\\begin{tabular}{@{}lrrrrr@{}}", "  \\toprule"] + [f"  {h}" for h in head]
-                     + ["  \\midrule"] + out + ["  \\bottomrule", "\\end{tabular}"]) + "\n"
+    out, long = stripe(out)
+    return "\n".join((["\\zebrastretch"] if long else []) + ["\\begin{tabular}{@{}lrrrrr@{}}", "  \\toprule"]
+                     + [f"  {h}" for h in head] + ["  \\midrule"] + out + ["  \\bottomrule", "\\end{tabular}"]) + "\n"
 
 
 def t_bt_contracts(c: pd.DataFrame):
